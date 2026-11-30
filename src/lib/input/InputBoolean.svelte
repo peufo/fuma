@@ -13,6 +13,7 @@
 		hint,
 		labelAppend,
 		variant = 'checkbox',
+		issues = true,
 		class: klass,
 		disabled,
 		...props
@@ -28,6 +29,11 @@
 		/** Rendu à droite du libellé, dans le `label`: un clic dessus bascule la case. */
 		labelAppend?: Snippet
 		variant?: 'checkbox' | 'switch'
+		/**
+		 * Signale les erreurs du champ : le message sous la case et le cadre rouge. À couper quand
+		 * le parent rend lui-même le message, par exemple un avertissement à confirmer.
+		 */
+		issues?: boolean
 	} & InputProps = $props()
 
 	let isChecked = $derived(field?.value() ?? checked)
@@ -38,6 +44,7 @@
 		class={[
 			'input block not-disabled:cursor-pointer not-disabled:hover:bg-base-200',
 			'group h-auto min-h-10 w-full',
+			issues && 'with-issues',
 			klass
 		]}
 	>
@@ -85,7 +92,7 @@
 		     fois ; une case désactivée n'y entre pas. -->
 		<input {...disabled && isChecked ? field.as('hidden', true) : field.as('hidden', false)} />
 	{/if}
-	<Issues {field} />
+	{#if issues}<Issues {field} />{/if}
 </div>
 
 {#snippet variantCheckbox()}
@@ -125,7 +132,7 @@
 		transition-duration: 200ms;
 	}
 
-	label:has(input[aria-invalid='true']) {
+	label.with-issues:has(input[aria-invalid='true']) {
 		--input-color: var(--color-error);
 	}
 	label:has(input:disabled) {
