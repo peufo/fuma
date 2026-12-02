@@ -7,7 +7,7 @@
 	import { tip } from '../action/tip.js'
 	import { useCommand } from '../command/useCommand.svelte.js'
 	import Loading from '../loading/Loading.svelte'
-	import { type PopoverType, usePopover } from '../popover/usePopover.svelte.js'
+	import { type Placement, type PopoverType, usePopover } from '../popover/usePopover.svelte.js'
 	import Issues from './Issues.svelte'
 	import {
 		defaultGetLabel,
@@ -41,6 +41,7 @@
 		onSelect,
 		hotKey,
 		variant = 'block',
+		placement = 'bottom-start',
 		propsLi
 	}: {
 		/** Un tableau déjà chargé, une fonction (synchrone ou non), ou une remote query. */
@@ -85,6 +86,8 @@
 		onSelect?: (item: NoInfer<Item> | undefined, popover: PopoverType) => void
 		hotKey?: string
 		variant?: 'floating' | 'block'
+		/** Position de la liste par rapport au déclencheur, figée au montage. */
+		placement?: Placement
 		propsLi?: HTMLLiAttributes
 	} = $props()
 
@@ -110,6 +113,7 @@
 	const submittedValue = $derived(value ? getValue(value) : undefined)
 
 	export const popover = usePopover({
+		placement: (() => placement)(),
 		listenFocus: false,
 		listenFocusout: true,
 		onShow: () => command.focusTrigger(),
