@@ -96,7 +96,7 @@
 </div>
 
 {#snippet variantCheckbox()}
-	<div class={['squircle', 'h-5 w-5 outline', 'bg-base-100']}>
+	<div class={['mark squircle', 'h-5 w-5 outline', 'bg-base-100']}>
 		<div
 			class={[
 				'squircle',
@@ -112,7 +112,7 @@
 {/snippet}
 
 {#snippet variantSwitch()}
-	<div class={['h-5 w-9 rounded-full bg-base-100 p-1 outline-1']}>
+	<div class={['mark h-5 w-9 rounded-full bg-base-100 p-1 outline-1']}>
 		<div
 			class={[
 				'grid h-3 w-3 place-content-center rounded-full bg-base-100 outline-1',
@@ -135,8 +135,16 @@
 	label.with-issues:has(input[aria-invalid='true']) {
 		--input-color: var(--color-error);
 	}
+	/* La case est imbriquée dans un `div`: le style désactivé de daisyUI, qui ne vise qu'un
+	   `input` enfant direct de `.input`, passe à côté. Reproduit ici, et la coche s'estompe. */
 	label:has(input:disabled) {
 		cursor: not-allowed;
-		border-color: var(--input-color);
+		background-color: var(--color-base-200);
+		border-color: var(--color-base-200);
+		box-shadow: none;
+		color: color-mix(in oklab, var(--color-base-content) 40%, transparent);
+	}
+	label:has(input:disabled) .mark {
+		opacity: 0.4;
 	}
 </style>
