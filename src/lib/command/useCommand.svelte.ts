@@ -3,6 +3,11 @@ import { on } from 'svelte/events'
 
 type CommandOptions = {
 	isEnable?: () => boolean
+	/**
+	 * Les items sont en train de changer (une recherche qui charge): Entrée attend qu'ils soient
+	 * là pour choisir, au lieu de choisir dans une liste vide ou périmée.
+	 */
+	isPending?: () => boolean
 	onSelect?: (index: number) => unknown
 	onFocus?: (index: number) => unknown
 	hotKey?: string
@@ -13,6 +18,7 @@ export function useCommand({
 	onSelect,
 	onFocus,
 	isEnable = () => true,
+	isPending = () => false,
 	hotKey,
 	selectOnClick = true
 }: CommandOptions = {}) {
@@ -20,13 +26,27 @@ export function useCommand({
 	let selectedIndex = $state(-1)
 	let triggerElement = $state<HTMLElement>()
 	const items: HTMLElement[] = []
+	// Une Entrée tapée pendant que les items chargent: elle choisit dès qu'ils sont là.
+	let isSelectDeferred = $state(false)
+
+	function select() {
+		onSelect?.(focusIndex)
+		selectedIndex = focusIndex
+	}
+
+	$effect(() => {
+		if (!isSelectDeferred || isPending()) return
+		isSelectDeferred = false
+		// Refermé entre-temps (Échap, un clic ailleurs): l'Entrée ne vaut plus.
+		if (isEnable()) select()
+	})
 
 	function onKeydown(event: KeyboardEvent) {
 		if (!isEnable()) return
 		if (event.key === 'Enter') {
 			event.preventDefault()
-			onSelect?.(focusIndex)
-			selectedIndex = focusIndex
+			if (isPending()) isSelectDeferred = true
+			else select()
 			return
 		}
 		if (event.key === 'ArrowUp') {

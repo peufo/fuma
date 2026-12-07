@@ -123,6 +123,7 @@
 	})
 	export const command = useCommand({
 		isEnable: () => popover.isOpen,
+		isPending: () => query.loading,
 		onSelect: (index) => {
 			popover.hide()
 			const item = options[index]

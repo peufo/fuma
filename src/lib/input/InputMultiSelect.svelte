@@ -121,6 +121,7 @@
 	// que par le bouton de fermeture.
 	export const command = useCommand({
 		isEnable: () => popover.isOpen,
+		isPending: () => query.loading,
 		onSelect: (index) => {
 			const item = options[index]
 			if (item) toggle(item)
