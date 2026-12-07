@@ -6,13 +6,15 @@ type CommandOptions = {
 	onSelect?: (index: number) => unknown
 	onFocus?: (index: number) => unknown
 	hotKey?: string
+	selectOnClick?: boolean
 }
 
 export function useCommand({
 	onSelect,
 	onFocus,
 	isEnable = () => true,
-	hotKey
+	hotKey,
+	selectOnClick = true
 }: CommandOptions = {}) {
 	let focusIndex = $state(0)
 	let selectedIndex = $state(-1)
@@ -71,6 +73,10 @@ export function useCommand({
 		get focusIndex() {
 			return focusIndex
 		},
+		/** Replace le curseur, sur un nouveau jeu d'items par exemple. */
+		set focusIndex(index: number) {
+			focusIndex = index
+		},
 		get selectedIndex() {
 			return selectedIndex
 		},
@@ -97,6 +103,10 @@ export function useCommand({
 			[createAttachmentKey()]: (node: HTMLElement) => {
 				if (!items.includes(node)) items.splice(index, 0, node)
 				const cleanup = on(node, 'click', (event) => {
+					if (!selectOnClick) {
+						focusIndex = items.indexOf(node)
+						return
+					}
 					focusIndex = selectedIndex = items.indexOf(node)
 					// Un lien navigue par son `href`, modificateurs compris (cmd+clic, nouvel
 					// onglet): le clic ne fait que poser le curseur. `onSelect` reste la voie du
@@ -107,7 +117,11 @@ export function useCommand({
 				return () => {
 					cleanup()
 					const i = items.indexOf(node)
-					if (i !== -1) items.splice(i, 1)
+					if (i === -1) return
+					items.splice(i, 1)
+					// Le curseur reste sur un item qui existe : quand des items partent (un filtre), il
+					// revient dans les bornes, à 0 si plus rien ne reste.
+					if (focusIndex > items.length - 1) focusIndex = Math.max(items.length - 1, 0)
 				}
 			}
 		})
