@@ -277,26 +277,28 @@
 				(isSearchable || append || header) && 'pt-0'
 			]}
 		>
-			{#each options as item, index (getValue(item))}
-				{@const isSelected = submittedValue === getValue(item)}
-				{@const isFocus = index === command.focusIndex}
-				<li {...propsLi}>
-					<button
-						{...command.item(index)}
-						class={[
-							isSelected && 'border border-hard',
-							isFocus && 'menu-focus',
-							'grow scroll-mt-13 scroll-mb-2'
-						]}
-						type="button"
-						tabindex="-1"
-						role="option"
-					>
-						{@render proposal(item, { popover, isSelected, isFocus })}
-					</button>
-					{@render proposalAppend?.(item, { popover, isSelected, isFocus })}
-				</li>
-			{/each}
+			{#if popover.wasOpened}
+				{#each options as item, index (getValue(item))}
+					{@const isSelected = submittedValue === getValue(item)}
+					{@const isFocus = index === command.focusIndex}
+					<li {...propsLi}>
+						<button
+							{...command.item(index)}
+							class={[
+								isSelected && 'border border-hard',
+								isFocus && 'menu-focus',
+								'grow scroll-mt-13 scroll-mb-2'
+							]}
+							type="button"
+							tabindex="-1"
+							role="option"
+						>
+							{@render proposal(item, { popover, isSelected, isFocus })}
+						</button>
+						{@render proposalAppend?.(item, { popover, isSelected, isFocus })}
+					</li>
+				{/each}
+			{/if}
 		</ul>
 
 		<Loading {query} />

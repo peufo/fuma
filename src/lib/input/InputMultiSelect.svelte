@@ -301,25 +301,27 @@
 			aria-multiselectable="true"
 			class={['menu max-h-80 w-full flex-nowrap', (isSearchable || append) && 'pt-0']}
 		>
-			{#each options as item, index (getValue(item))}
-				{@const isSelected = selectedValues.includes(getValue(item))}
-				{@const isFocus = index === command.focusIndex}
-				<li>
-					<button
-						{...command.item(index)}
-						class={[isSelected && 'border', isFocus && 'menu-focus', 'scroll-mt-13 scroll-mb-2']}
-						type="button"
-						tabindex="-1"
-						role="option"
-						aria-selected={isSelected}
-					>
-						{@render proposal(item, { isSelected, isFocus })}
-						{#if proposal === defaultSnippet && isSelected}
-							<CheckIcon class="ml-auto" size={18} />
-						{/if}
-					</button>
-				</li>
-			{/each}
+			{#if popover.wasOpened}
+				{#each options as item, index (getValue(item))}
+					{@const isSelected = selectedValues.includes(getValue(item))}
+					{@const isFocus = index === command.focusIndex}
+					<li>
+						<button
+							{...command.item(index)}
+							class={[isSelected && 'border', isFocus && 'menu-focus', 'scroll-mt-13 scroll-mb-2']}
+							type="button"
+							tabindex="-1"
+							role="option"
+							aria-selected={isSelected}
+						>
+							{@render proposal(item, { isSelected, isFocus })}
+							{#if proposal === defaultSnippet && isSelected}
+								<CheckIcon class="ml-auto" size={18} />
+							{/if}
+						</button>
+					</li>
+				{/each}
+			{/if}
 		</ul>
 
 		<Loading {query} />

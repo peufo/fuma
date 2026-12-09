@@ -55,6 +55,11 @@ export function usePopover({
 	let content = $state<HTMLElement>()
 	let activator = $state<HTMLElement>()
 	let isOpen = $state(false)
+	// Ouvert au moins une fois : un contenu lourd (les options d'une liste) ne se rend qu'à la
+	// première ouverture, puis reste, pour ne pas disparaître pendant l'animation de fermeture.
+	// `beforetoggle` part pendant `showPopover()`, avant la peinture : la liste est là dès la
+	// première image, et le placement (`position-try`) se calcule sur sa vraie taille.
+	let wasOpened = $state(false)
 
 	const hideDebounced = debounce(hide, hideDelay)
 	let isHiding = false
@@ -94,6 +99,9 @@ export function usePopover({
 	function onToggle(event: ToggleEvent) {
 		isOpen = event.newState === 'open'
 	}
+	function onBeforeToggle(event: ToggleEvent) {
+		if (event.newState === 'open') wasOpened = true
+	}
 	function onFocusOut({ relatedTarget }: FocusEvent | MouseEvent) {
 		// Le focus ne va nulle part — `null`, ou `body` selon le navigateur: typiquement un
 		// `mousedown` sur un élément non focusable, un jour du calendrier par exemple. Fermer ici
@@ -130,6 +138,7 @@ export function usePopover({
 	function attachPopoverListeners(node: HTMLElement): () => void {
 		const cleanups: (() => void)[] = []
 		cleanups.push(on(node, 'toggle', onToggle))
+		cleanups.push(on(node, 'beforetoggle', onBeforeToggle))
 		if (listenHover) {
 			cleanups.push(on(node, 'mouseenter', onMouseEnter))
 			cleanups.push(on(node, 'mouseleave', hideDebounced))
@@ -154,6 +163,9 @@ export function usePopover({
 		hide,
 		get isOpen() {
 			return isOpen
+		},
+		get wasOpened() {
+			return wasOpened
 		},
 		content: {
 			popover: mode,
