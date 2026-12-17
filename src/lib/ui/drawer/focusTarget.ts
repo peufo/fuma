@@ -19,14 +19,19 @@ function isEligible(element: HTMLElement) {
 }
 
 /**
- * Le premier champ de saisie du corps du tiroir, ou le panneau lui-même à défaut — un tiroir sans
- * formulaire garde le focus sur son conteneur.
+ * Le champ marqué `autofocus` dans le corps du tiroir, sinon son premier champ de saisie, ou le
+ * panneau lui-même à défaut — un tiroir sans formulaire garde le focus sur son conteneur.
  */
 export function drawerFocusTarget(node: HTMLElement): HTMLElement {
 	// Le clavier virtuel recouvrirait la moitié du tiroir à peine ouvert.
 	if (window.matchMedia('(pointer: coarse)').matches) return node
 
 	const body = node.querySelector('[data-drawer-body]') ?? node
+
+	// Le formulaire désigne sa saisie principale quand elle n'est pas son premier champ: la quantité
+	// d'un timbrage, sous le choix de sa sorte.
+	const marked = body.querySelector<HTMLElement>('[autofocus]')
+	if (marked && marked.matches(ENTRY) && isEligible(marked)) return marked
 
 	for (const field of body.querySelectorAll<HTMLElement>(FIELD)) {
 		if (!isEligible(field)) continue
