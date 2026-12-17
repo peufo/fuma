@@ -14,5 +14,6 @@
 		options={{ apple, banana, grape }}
 		bind:value
 	/>
+	<InputRadio label="Radio onglets" variant="tabs" options={{ apple, banana, grape }} bind:value />
 	<p class="text-sm opacity-60">Value: {value}</p>
 </div>

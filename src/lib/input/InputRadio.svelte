@@ -12,6 +12,7 @@
 		options: optionsProp,
 		labelAppend,
 		orientation = 'vertical',
+		variant = 'radio',
 		...props
 	}: {
 		field?: RemoteFormField<string>
@@ -26,77 +27,116 @@
 		labelAppend?: Snippet
 		/** Disposition des options. En `horizontal`, elles se partagent la largeur du parent à parts égales. */
 		orientation?: 'horizontal' | 'vertical'
+		/**
+		 * `tabs` : une barre d'onglets pleine largeur (`tabs-box`), à parts égales. Pour un choix
+		 * qui décide du reste du formulaire. `label` y nomme le groupe sans s'afficher ;
+		 * `orientation` est ignorée.
+		 */
+		variant?: 'radio' | 'tabs'
 	} & InputProps = $props()
 
 	const options = $derived(parseOptions(optionsProp))
 </script>
 
-<div class="flex flex-col gap-1">
-	<span class="label text-xs text-wrap">
-		<span>{label}</span>
-		{@render labelAppend?.()}
-	</span>
-	<div class={['join', orientation === 'vertical' ? 'join-vertical' : 'join-horizontal']}>
-		{#each options as option (option.value)}
-			{@const {
-				class: klass,
-				value: optionValue,
-				label: optionLabel,
-				icon: Icon,
-				...optionProps
-			} = option}
-			{@const checked = (field ? (field.value() ?? value) : value) === optionValue}
-			<label
-				class={[
-					'input join-item not-disabled:cursor-pointer not-disabled:hover:bg-base-200',
-					'group h-auto min-h-10'
-				]}
-			>
-				<div
-					class={[
-						'flex h-(--size) grow items-center gap-2',
-						orientation === 'horizontal' && 'min-w-0'
-					]}
-				>
-					{#if Icon}
-						<Icon size={18} opacity={0.8} />
-					{/if}
-					<span class={['grow', orientation === 'horizontal' && 'truncate']}>{optionLabel}</span>
-					<!-- Le `checked` explicite prime sur celui de `as()`, qui lit `field.value()`:
-					     sans lui la valeur initiale ne cocherait rien, et un groupe décoché ne
-					     part pas dans le `FormData`. -->
+{#if variant === 'tabs'}
+	<div class="flex flex-col gap-1">
+		<div class="tabs tabs-box flex-nowrap" role="radiogroup" aria-label={label}>
+			{#each options as option (option.value)}
+				{@const {
+					class: klass,
+					value: optionValue,
+					label: optionLabel,
+					icon: Icon,
+					...optionProps
+				} = option}
+				{@const checked = (field ? (field.value() ?? value) : value) === optionValue}
+				<label class={['tab min-w-0 flex-1 basis-0 gap-1.5', checked && 'tab-active', klass]}>
 					<input
 						{...field?.as('radio', optionValue)}
 						type="radio"
 						{checked}
 						onchange={() => (value = optionValue)}
-						class={['w-0']}
+						class="sr-only"
 						{...props}
 						{...optionProps}
 					/>
+					{#if Icon}
+						<Icon size={18} class="shrink-0" />
+					{/if}
+					<span class="truncate">{optionLabel}</span>
+				</label>
+			{/each}
+		</div>
+		<Issues {field} />
+	</div>
+{:else}
+	<div class="flex flex-col gap-1">
+		<span class="label text-xs text-wrap">
+			<span>{label}</span>
+			{@render labelAppend?.()}
+		</span>
+		<div class={['join', orientation === 'vertical' ? 'join-vertical' : 'join-horizontal']}>
+			{#each options as option (option.value)}
+				{@const {
+					class: klass,
+					value: optionValue,
+					label: optionLabel,
+					icon: Icon,
+					...optionProps
+				} = option}
+				{@const checked = (field ? (field.value() ?? value) : value) === optionValue}
+				<label
+					class={[
+						'input join-item not-disabled:cursor-pointer not-disabled:hover:bg-base-200',
+						'group h-auto min-h-10'
+					]}
+				>
 					<div
 						class={[
-							'ml-auto h-5 w-5 rounded-full outline',
-							'bg-base-100',
-							!checked && 'outline-base-content/20',
-							klass
+							'flex h-(--size) grow items-center gap-2',
+							orientation === 'horizontal' && 'min-w-0'
 						]}
 					>
+						{#if Icon}
+							<Icon size={18} opacity={0.8} />
+						{/if}
+						<span class={['grow', orientation === 'horizontal' && 'truncate']}>{optionLabel}</span>
+						<!-- Le `checked` explicite prime sur celui de `as()`, qui lit `field.value()`:
+					     sans lui la valeur initiale ne cocherait rien, et un groupe décoché ne
+					     part pas dans le `FormData`. -->
+						<input
+							{...field?.as('radio', optionValue)}
+							type="radio"
+							{checked}
+							onchange={() => (value = optionValue)}
+							class={['w-0']}
+							{...props}
+							{...optionProps}
+						/>
 						<div
 							class={[
-								'grid h-5 w-5 place-content-center rounded-full',
-								'bg-base-content',
-								'ease scale-0 opacity-0',
-								checked && 'scale-[80%] opacity-100'
+								'ml-auto h-5 w-5 rounded-full outline',
+								'bg-base-100',
+								!checked && 'outline-base-content/20',
+								klass
 							]}
-						></div>
+						>
+							<div
+								class={[
+									'grid h-5 w-5 place-content-center rounded-full',
+									'bg-base-content',
+									'ease scale-0 opacity-0',
+									checked && 'scale-[80%] opacity-100'
+								]}
+							></div>
+						</div>
 					</div>
-				</div>
-			</label>
-		{/each}
+				</label>
+			{/each}
+		</div>
+		<Issues {field} />
 	</div>
-	<Issues {field} />
-</div>
+{/if}
 
 <style>
 	.ease {
@@ -119,6 +159,14 @@
 
 	label:has(input[aria-invalid='true']) {
 		--input-color: var(--color-error);
+	}
+	.tab:has(input:focus-visible) {
+		outline: 2px solid var(--color-base-content);
+		outline-offset: 2px;
+	}
+	.tab:has(input:disabled) {
+		cursor: not-allowed;
+		opacity: 0.5;
 	}
 	label:has(input:disabled) {
 		cursor: not-allowed;
